@@ -1,0 +1,80 @@
+version: "3.8"
+
+# ============================================================
+# ELK Stack – Homelab Zentrales Logging
+# Autor : Akram
+# Datum : 19.02.2026
+#
+# Dienste:
+#   elasticsearch  → Log-Speicherung & Indizierung  (Port 9200)
+#   logstash       → Log-Verarbeitung               (Port 5044)
+#   kibana         → Web-Visualisierung             (Port 5601)
+#
+# Starten : docker compose up -d
+# Stoppen : docker compose down
+# Logs    : docker compose logs -f
+# ============================================================
+
+services:
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.10.2
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    networks:
+      - elk
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.10.2
+    container_name: logstash
+    volumes:
+      - ./logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+    ports:
+      - "5044:5044"   # Beats Input (Winlogbeat)
+      - "5000:5000"   # TCP JSON Input
+      - "9600:9600"   # Logstash Monitoring API
+    networks:
+      - elk
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    restart: unless-stopped
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.10.2
+    container_name: kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    networks:
+      - elk
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    restart: unless-stopped
+
+# ── Persistente Volumes ───────────────────────────────────
+volumes:
+  esdata:
+    driver: local
+
+# ── Netzwerk ──────────────────────────────────────────────
+networks:
+  elk:
+    driver: bridge

@@ -1,0 +1,42 @@
+# ============================================================
+# .gitignore – Homelab Projekt
+# Schützt sensitive Daten vor versehentlichem Commit
+# ============================================================
+
+# Zertifikate & Schlüssel – NIEMALS committen
+*.key
+*.pem
+*.pfx
+*.p12
+*.crt
+*.cer
+
+# Passwörter & Secrets
+.env
+.env.*
+secrets/
+*password*
+*credentials*
+*secret*
+
+# Betriebssystem
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+
+# Temporäre Dateien
+*.tmp
+*.bak
+*.orig

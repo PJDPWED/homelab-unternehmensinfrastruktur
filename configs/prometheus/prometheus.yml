@@ -1,0 +1,47 @@
+# ============================================================
+# Prometheus Konfiguration – Homelab
+# Autor : Akram
+# Datum : 20.02.2026
+#
+# Scrape-Targets:
+#   - Prometheus selbst     (localhost:9090)
+#   - Ubuntu Node Exporter  (192.168.56.20:9100)
+#   - Docker Metrics        (192.168.56.20:9323)
+#   - Windows Exporter      (192.168.56.10:9182)
+# ============================================================
+
+global:
+  scrape_interval:     15s   # Alle 15 Sekunden Metriken abrufen
+  evaluation_interval: 15s
+
+scrape_configs:
+
+  # ── Prometheus selbst ──────────────────────────────────
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+        labels:
+          instance: "prometheus-server"
+
+  # ── Ubuntu Host (Node Exporter) ───────────────────────
+  - job_name: "ubuntu-node"
+    static_configs:
+      - targets: ["192.168.56.20:9100"]
+        labels:
+          instance: "ubuntu-docker-host"
+          os:       "linux"
+
+  # ── Docker Engine Metriken ────────────────────────────
+  - job_name: "docker"
+    static_configs:
+      - targets: ["192.168.56.20:9323"]
+        labels:
+          instance: "docker-engine"
+
+  # ── Windows Server DC01 (Windows Exporter) ────────────
+  - job_name: "windows-server"
+    static_configs:
+      - targets: ["192.168.56.10:9182"]
+        labels:
+          instance: "DC01-windows-server"
+          os:       "windows"
